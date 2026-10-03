@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Computer Modern", serif;
+  --font-sans: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 body {
-  font-family: "Computer Modern", serif;
-  background-color: #F7F6F2;
-  color: #1A1917;
+  font-family: var(--font-sans);
+  background-color: #FAFAF8;
+  color: #222220;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom scroll behavior and thin custom styling matching a LaTeX document */
+/* Custom scroll behavior matching modern academic documentation */
 html {
   scroll-behavior: smooth;
 }
@@ -20,5 +20,44 @@ html {
 /* Academic horizontal rules */
 hr {
   border: 0;
-  border-top: 1px solid #DEDAD4;
+  border-top: 1px solid #E5E4E0;
+}
+
+/* Hide scrollbar for clean navigation */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Tasteful portrait ring: thin burgundy outline (#8B1E3F) with a small light gap (#FAFAF8) */
+.portrait-ring {
+  padding: 3px;
+  background-color: #FAFAF8;
+  border: 1.5px solid #8B1E3F;
+  border-radius: 9999px;
+  box-shadow: 0 1px 4px rgba(139, 30, 63, 0.08);
+}
+
+/* Subtle restrained portrait interaction */
+@media (hover: hover) {
+  .portrait-interactive {
+    transition: transform 220ms ease-out, box-shadow 220ms ease-out;
+  }
+  .portrait-interactive:hover {
+    transform: scale(1.04);
+  }
+}
+
+/* Respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .portrait-interactive {
+    transition: none !important;
+    transform: none !important;
+  }
 }
