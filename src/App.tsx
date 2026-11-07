@@ -1282,10 +1282,10 @@ export default function App() {
               </div>
             </section>
 
-            {/* 8. HONOURS & TRAINING */}
+            {/* 8. HONOURS & CERTIFICATIONS */}
             <section id="honours" className="scroll-mt-24">
               <h2 className="text-2xl sm:text-[26px] font-bold text-[#222220] tracking-tight mb-3">
-                Honours & Training
+                Honours & Certifications
               </h2>
               <hr className="mb-6 border-[#E5E4E0]" />
 
