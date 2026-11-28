@@ -3,6 +3,7 @@
  *
  * Folder mappings:
  * Activity Galleries:
+ *   - src/assets/galleries/global-soft-robotics-day-2026/
  *   - src/assets/galleries/ras-ros2/
  *   - src/assets/galleries/summer-with-dome/
  *   - src/assets/galleries/stem-outreach/
@@ -11,6 +12,8 @@
  *
  * Project Media:
  *   - src/assets/project-media/openvla/
+ *   - src/assets/project-media/lightweight-vla/
+ *   - src/assets/project-media/vlm-occluded-ped-trajectory/
  *   - src/assets/project-media/nav2/
  *   - src/assets/project-media/road-anomaly-detection/
  *   - src/assets/project-media/ur3-teleoperation/
@@ -46,6 +49,12 @@ export interface GalleryItem {
  */
 export const galleryConfigs: Record<string, GalleryConfig> = {
   // Activity Galleries
+  'global-soft-robotics-day-2026': {
+    id: 'global-soft-robotics-day-2026',
+    type: 'activity',
+    title: 'IEEE RAS Global Soft Robotics Day 2026 (FUT Minna Hub)',
+    caption: 'Local hub hosting, technical talks by Obed Honour and Peter Apeh, and remote connection to the international soft robotics debate at EPFL.'
+  },
   'ras-ros2': {
     id: 'ras-ros2',
     type: 'activity',
@@ -81,8 +90,20 @@ export const galleryConfigs: Record<string, GalleryConfig> = {
   'openvla': {
     id: 'openvla',
     type: 'project',
-    title: 'OpenVLA Layer-Selective PEFT Visuals',
-    caption: 'Architecture diagrams and experimental evaluation on LIBERO-Object manipulation.'
+    title: 'OpenVLA Layer-Selective Adaptation Visuals',
+    caption: 'Architecture diagrams, MMD layer-selection stability plots and experimental evaluation on LIBERO manipulation.'
+  },
+  'lightweight-vla': {
+    id: 'lightweight-vla',
+    type: 'project',
+    title: 'Lightweight Vision-Language-Action Models Visuals',
+    caption: 'Object-centric visual and CLIP language fusion architecture and preliminary LIBERO evaluations.'
+  },
+  'vlm-occluded-ped-trajectory': {
+    id: 'vlm-occluded-ped-trajectory',
+    type: 'project',
+    title: 'VLM Occluded Pedestrian Trajectory Prediction Visuals',
+    caption: 'Occlusion-aware PIE dataset sequences and pedestrian trajectory forecasting visualisations.'
   },
   'nav2': {
     id: 'nav2',

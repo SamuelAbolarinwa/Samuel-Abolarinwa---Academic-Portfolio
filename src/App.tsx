@@ -54,6 +54,9 @@ interface Publication {
   authors?: Array<{ name: string; isAuthor: boolean }>;
   venue: string;
   year: string;
+  publicationDate?: string;
+  doi?: string;
+  ieeeXploreUrl?: string;
   notes?: string;
   links?: PublicationLink[];
 }
@@ -62,12 +65,14 @@ interface ProjectLink {
   label: string;
   url: string;
   isGitHub?: boolean;
+  targetId?: string;
 }
 
 interface Project {
   id?: string;
+  projectType?: string;
   title: string;
-  year: string;
+  year?: string;
   award?: string;
   status?: string;
   description: string;
@@ -77,10 +82,15 @@ interface Project {
 }
 
 interface CommunityRole {
+  id?: string;
   role: string;
   organization: string;
   period: string;
+  featuredActivity?: string;
+  eventDate?: string;
+  roleLabel?: string;
   activity: string;
+  stats?: string[];
   galleryId?: string;
 }
 
@@ -96,6 +106,16 @@ interface AwardItem {
 interface NewsItem {
   date: string;
   description: string;
+  targetId?: string;
+  linkLabel?: string;
+}
+
+interface ProfileLink {
+  id: string;
+  label: string;
+  url: string;
+  kind: 'email' | 'linkedin' | 'github' | 'scholar';
+  isExternal?: boolean;
 }
 
 export default function App() {
@@ -114,12 +134,44 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileMenuOpen]);
 
+  // Profile links configuration; add Google Scholar URL when available
+  const profileLinks: ProfileLink[] = [
+    {
+      id: "link-email",
+      label: "Email",
+      url: "mailto:abolarinwasa@gmail.com",
+      kind: "email"
+    },
+    {
+      id: "link-linkedin",
+      label: "LinkedIn",
+      url: "https://linkedin.com/in/samuel-abolarinwa-02b070295",
+      kind: "linkedin",
+      isExternal: true
+    },
+    {
+      id: "link-github",
+      label: "GitHub",
+      url: "https://github.com/SamuelAbolarinwa",
+      kind: "github",
+      isExternal: true
+    },
+    {
+      id: "link-scholar",
+      label: "Google Scholar",
+      url: "", // Populate with Google Scholar profile URL once created
+      kind: "scholar",
+      isExternal: true
+    }
+  ];
+  const activeProfileLinks = profileLinks.filter((link) => Boolean(link.url));
+
   const education: EducationItem = {
     institution: "Federal University of Technology, Minna (FUT Minna)",
     degree: "B.Eng. in Mechatronics Engineering",
     location: "Minna, Nigeria",
-    period: "2023–2028 (expected)",
-    standing: "CGPA: 4.63 / 5.00"
+    period: "2023–2027 (expected completion)",
+    standing: "CGPA: 4.63 / 5.00 · Official graduation: February 2028"
   };
 
   const researchExperiences: ResearchExperience[] = [
@@ -141,7 +193,7 @@ export default function App() {
       institution: "Green Wireless Networking (GWIN) Research Group",
       location: "Minna, Nigeria",
       role: "Undergraduate Research Assistant",
-      period: "2024–2025",
+      period: "March 2024–present",
       supervisors: "Prof. Elizabeth N. Onwuka and Dr Michael David",
       points: [
         "Contributed to a TETFund-supported wearable anxiety-detection project, working on physiological data acquisition and interfaces for heart rate, blood pressure and EEG signals."
@@ -150,11 +202,12 @@ export default function App() {
   ];
 
   // Exactly 1 accepted paper under Publications
+  // IEEE Xplore URL, DOI and final publication date (anticipated December 2026) will appear automatically once populated
   const publications: Publication[] = [
     {
       id: "C1",
       type: "Conference Paper",
-      status: "Accepted paper for publication; not yet published",
+      status: "Accepted and presented at IEEE NIGERCON 2026 by a co-author; forthcoming in IEEE Xplore.",
       title: "Comparative Evaluation of Nav2 Path-Planning Algorithms for Autonomous Emergency-Response Navigation on a Real Nigerian Urban Road Network",
       authors: [
         { name: "Obed Honour Eje", isAuthor: false },
@@ -165,6 +218,9 @@ export default function App() {
       ],
       venue: "IEEE NIGERCON 2026",
       year: "2026",
+      publicationDate: undefined,
+      doi: undefined,
+      ieeeXploreUrl: undefined,
       notes: "Ran planner experiments, collated results and authored results section",
       links: [
         {
@@ -230,30 +286,56 @@ export default function App() {
     }
   ];
 
-  // 3 Prominent Featured Research & Projects
+  // 5 Featured Research Projects ordered by research focus (Embodied AI & Efficient Robot Learning first)
   const featuredProjects: Project[] = [
     {
       id: "openvla",
+      projectType: "Independent research",
       title: "Layer-Selective Adaptation of OpenVLA",
       year: "September 2026–present",
       status: "Ongoing research",
-      description: "Investigating layer-selective parameter-efficient fine-tuning (PEFT) on OpenVLA-7B using Maximum Mean Discrepancy (MMD) layer importance scoring on LIBERO-Object manipulation tasks. Established baseline training pipelines and exploratory smoke-test workflows on Kaggle GPUs.",
-      tools: ["Python", "PyTorch", "OpenVLA", "LIBERO-Object", "Kaggle GPU"],
+      description: "Investigating whether selectively adapting transformer layers in OpenVLA-7B can improve generalisation compared with uniform LoRA adaptation under comparable trainable-parameter budgets. Developed a layer-selection method based on Maximum Mean Discrepancy (MMD) and evaluated its stability across 50 resampled datasets on LIBERO-Object manipulation tasks. Baseline training pipelines and exploratory smoke-test workflows were established on Kaggle GPUs; the downstream policy comparison is ongoing.",
+      tools: ["Python", "PyTorch", "OpenVLA", "LoRA", "MMD", "LIBERO", "Hugging Face Transformers"],
       links: [
         {
           label: "GitHub",
-          url: "https://github.com/SamuelAbolarinwa/layer-selective-peft-vla",
+          url: "https://github.com/SamuelAbolarinwa/openvla-mmd-selective-lora",
           isGitHub: true
         }
       ],
       galleryId: "openvla"
     },
     {
+      id: "lightweight-vla",
+      projectType: "Collaborative research, ML Collective Africa",
+      title: "Lightweight Vision-Language-Action Models",
+      status: "Ongoing research / Preliminary evaluation",
+      description: "Investigating whether compact visual and linguistic representations can support reliable robotic action without relying on a large vision-language backbone. Our current approach combines object-centric visual features, CLIP language representations, lightweight multimodal fusion and a flow-based action expert. Implemented a prototype and conducted preliminary closed-loop evaluations in LIBERO. Current investigations concern task success, visual grounding, grasp reliability and the relationship between observations and action generation.",
+      tools: ["Python", "PyTorch", "YOLO", "CLIP", "Flow Matching", "LIBERO", "Robot Learning"],
+      links: [
+        {
+          label: "ML Collective Africa",
+          url: "https://mlcollective.org/wiki/mlc-africa/"
+        }
+      ],
+      galleryId: "lightweight-vla"
+    },
+    {
+      id: "vlm-occluded-ped-trajectory",
+      projectType: "Ongoing research",
+      title: "Vision-Language Models for Occluded Pedestrian Trajectory Prediction",
+      status: "Dataset preparation and preliminary experimentation",
+      description: "Investigating whether contextual information from vision-language models can improve pedestrian trajectory prediction when visual observations are incomplete due to occlusion. The research uses the PIE pedestrian dataset to construct occlusion-aware observation and prediction sequences and investigate the contribution of visual and semantic context to pedestrian movement forecasting.",
+      tools: ["Python", "PyTorch", "Vision-Language Models", "Computer Vision", "PIE Dataset", "Trajectory Forecasting"],
+      galleryId: "vlm-occluded-ped-trajectory"
+    },
+    {
       id: "nav2",
+      projectType: "Research, AEIRG",
       title: "Nav2 Planner Benchmarking for Urban Emergency Navigation",
       year: "2026",
-      status: "Related paper accepted at IEEE NIGERCON 2026",
-      description: "Evaluated Nav2 path-planning algorithms on an extracted urban road network around Minna General Hospital. Set up simulation runs, collated experimental trajectory and planning outputs, and authored the experimental results section for the research paper.",
+      status: "Accepted conference paper (IEEE NIGERCON 2026)",
+      description: "Benchmarked five ROS 2 Nav2 path-planning algorithms on an extracted urban road network around Minna General Hospital. Set up simulation runs, analysed experimental trajectory and planning outputs, and authored the results section of the resulting IEEE NIGERCON 2026 conference paper.",
       tools: ["ROS 2", "Nav2", "Gazebo", "Python"],
       links: [
         {
@@ -264,15 +346,21 @@ export default function App() {
         {
           label: "Manuscript",
           url: "https://drive.google.com/file/d/1PxA1xBetfCNftygb3TLmltafws0BBiN5/view?usp=drive_link"
+        },
+        {
+          label: "Publication [C1]",
+          url: "#publication-c1",
+          targetId: "publication-c1"
         }
       ],
       galleryId: "nav2"
     },
     {
       id: "road-anomaly-detection",
+      projectType: "Computer vision research",
       title: "Road Anomaly Detection",
       year: "2025",
-      description: "Multi-class road anomaly detection pipeline using YOLOv10-M. Curated and harmonised 6,203 images across three public datasets, resolving bounding box conversions and class label remapping. Conducted a five-setting learning-rate study; achieved validation mAP@0.5 of 0.611 and test mAP@0.5 of 0.606, with error analysis examining detection difficulties on thin, elongated road cracks.",
+      description: "Multi-class road anomaly detection pipeline using YOLOv10-M. Curated and harmonised 6,203 annotated images across three public datasets, resolving bounding box conversions and class label remapping. Conducted a five-setting learning-rate study; achieved validation mAP@0.5 of 0.611 and test mAP@0.5 of 0.606, with error analysis examining detection difficulties on thin, elongated road cracks.",
       tools: ["Python", "PyTorch", "Ultralytics YOLOv10", "OpenCV"],
       links: [
         {
@@ -390,12 +478,28 @@ export default function App() {
     }
   ];
 
-  // Community & Teaching (Replaces Leadership & Teaching)
+  // Leadership, Community & Teaching
   const communityRoles: CommunityRole[] = [
     {
+      id: "global-soft-robotics-day-2026",
+      role: "Vice Chair",
+      organization: "IEEE Robotics and Automation Society Student Branch, FUT Minna",
+      period: "October 2026–present",
+      featuredActivity: "IEEE RAS Global Soft Robotics Day 2026",
+      eventDate: "20 November 2026",
+      roleLabel: "Local Event Lead and Host",
+      activity: "As Vice Chair of the IEEE Robotics and Automation Society Student Branch at FUT Minna, I led the organisation and hosted our university's local hub of Global Soft Robotics Day 2026, an international initiative of the IEEE RAS Soft Robotics Technical Committee. The event attracted 129 registrations. We connected remotely to the international soft robotics debate hosted at EPFL, Switzerland, featuring Perla Maiolino, Buse Aktaş and Jonas Jørgensen, with Josie Hughes as moderator. Our local programme also included two introductory technical talks on soft robotics delivered by Obed Honour and Peter Apeh, organised to introduce students to soft robotics and provide exposure to developments in the international robotics research community.",
+      stats: [
+        "129 registrations",
+        "2 local technical speakers",
+        "1 international debate session"
+      ],
+      galleryId: "global-soft-robotics-day-2026"
+    },
+    {
       role: "Technical Lead",
-      organization: "IEEE Robotics and Automation Society Student Body, FUT Minna",
-      period: "2026–present",
+      organization: "IEEE Robotics and Automation Society Student Branch, FUT Minna",
+      period: "July 2026–October 2026",
       activity: "Led practical training during the September 2026 ROS 2 crash course, covering environment setup, simulated robots, RViz2 and Gazebo integration; supported introductory and concluding sessions.",
       galleryId: "ras-ros2"
     },
@@ -428,7 +532,7 @@ export default function App() {
     {
       role: "Founding Member",
       organization: "Nigerian Institute of Electrical and Electronic Engineers (NIEEE) Student Chapter, FUT Minna",
-      period: "2026–present",
+      period: "2025–present",
       activity: "Participating in founding initiatives and student technical development activities."
     },
     {
@@ -484,19 +588,41 @@ export default function App() {
     }
   ];
 
-  // News items with confirmed dates and accurate non-personal poster presentation wording
+  // News items in reverse chronological order with optional internal links
   const newsItems: NewsItem[] = [
+    {
+      date: "November 2026",
+      description: "Led the organisation and hosted the FUT Minna hub of IEEE RAS Global Soft Robotics Day 2026, which attracted 129 registrations.",
+      targetId: "global-soft-robotics-day-2026",
+      linkLabel: "Event details"
+    },
+    {
+      date: "November 2026",
+      description: "Our paper on comparative evaluation of Nav2 path-planning algorithms for autonomous emergency-response navigation was presented at IEEE NIGERCON 2026 by a co-author.",
+      targetId: "publication-c1",
+      linkLabel: "Publication [C1]"
+    },
+    {
+      date: "October 2026",
+      description: "Appointed Vice Chair of the IEEE Robotics and Automation Society Student Branch at FUT Minna.",
+      targetId: "community",
+      linkLabel: "Leadership"
+    },
     {
       date: "September 2026",
       description: "Led practical training during the IEEE RAS FUT Minna ROS 2 crash course covering Gazebo, RViz2 and node pipelines."
     },
     {
       date: "September 2026",
-      description: "Began research on layer-selective adaptation of OpenVLA using MMD layer scoring on LIBERO-Object."
+      description: "Began research on layer-selective adaptation of OpenVLA using MMD layer scoring on LIBERO-Object.",
+      targetId: "project-openvla",
+      linkLabel: "Project"
     },
     {
       date: "August 2026",
-      description: "Our co-authored poster on adaptive low-light enhancement for road anomaly detection was presented at Deep Learning Indaba 2026 by Obed Honour Eje."
+      description: "Our co-authored poster on adaptive low-light enhancement for road anomaly detection was presented at Deep Learning Indaba 2026 by Obed Honour Eje.",
+      targetId: "poster-p2",
+      linkLabel: "Poster [P2]"
     },
     {
       date: "August 2026",
@@ -508,7 +634,9 @@ export default function App() {
     },
     {
       date: "May 2026",
-      description: "Our co-authored poster on road anomaly detection research was presented at IndabaX Nigeria 2026, University of Ibadan."
+      description: "Our co-authored poster on road anomaly detection research was presented at IndabaX Nigeria 2026, University of Ibadan.",
+      targetId: "poster-p1",
+      linkLabel: "Poster [P1]"
     },
     {
       date: "May 2026",
@@ -516,7 +644,9 @@ export default function App() {
     },
     {
       date: "2026",
-      description: "Co-authored paper \"Comparative Evaluation of Nav2 Path-Planning Algorithms for Autonomous Emergency-Response Navigation on a Real Nigerian Urban Road Network\" accepted for publication at IEEE NIGERCON 2026."
+      description: "Co-authored paper \"Comparative Evaluation of Nav2 Path-Planning Algorithms for Autonomous Emergency-Response Navigation on a Real Nigerian Urban Road Network\" accepted for publication at IEEE NIGERCON 2026.",
+      targetId: "publication-c1",
+      linkLabel: "Publication [C1]"
     },
     {
       date: "2026",
@@ -555,9 +685,22 @@ export default function App() {
     { label: "Experience", id: "experience" },
     { label: "Publications", id: "publications" },
     { label: "Projects", id: "projects" },
-    { label: "Community", id: "community" },
+    { label: "Leadership", id: "community" },
     { label: "Honours", id: "honours" }
   ];
+
+  const renderProfileIcon = (kind: ProfileLink['kind']) => {
+    switch (kind) {
+      case 'email':
+        return <Mail className="w-4 h-4 shrink-0 text-[#8B1E3F]" />;
+      case 'linkedin':
+        return <Linkedin className="w-4 h-4 shrink-0 text-[#8B1E3F]" />;
+      case 'github':
+        return <Github className="w-4 h-4 shrink-0 text-[#8B1E3F]" />;
+      case 'scholar':
+        return <GraduationCap className="w-4 h-4 shrink-0 text-[#8B1E3F]" />;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#FAFAF8] text-[#222220] selection:bg-[#8B1E3F]/15 selection:text-[#8B1E3F]">
@@ -666,34 +809,19 @@ export default function App() {
                     <MapPin className="w-4 h-4 shrink-0 text-[#8B1E3F]" />
                     <span>Nigeria</span>
                   </div>
-                  <a 
-                    href="mailto:abolarinwasa@gmail.com" 
-                    className="flex items-center gap-2.5 text-[#55544F] hover:text-[#8B1E3F] transition-colors focus-visible:ring-1 focus-visible:ring-[#8B1E3F] focus-visible:outline-none rounded-xs py-0.5"
-                    id="link-email"
-                  >
-                    <Mail className="w-4 h-4 shrink-0 text-[#8B1E3F]" />
-                    <span>Email</span>
-                  </a>
-                  <a 
-                    href="https://linkedin.com/in/samuel-abolarinwa-02b070295" 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="flex items-center gap-2.5 text-[#55544F] hover:text-[#8B1E3F] transition-colors focus-visible:ring-1 focus-visible:ring-[#8B1E3F] focus-visible:outline-none rounded-xs py-0.5"
-                    id="link-linkedin"
-                  >
-                    <Linkedin className="w-4 h-4 shrink-0 text-[#8B1E3F]" />
-                    <span>LinkedIn</span>
-                  </a>
-                  <a 
-                    href="https://github.com/SamuelAbolarinwa" 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="flex items-center gap-2.5 text-[#55544F] hover:text-[#8B1E3F] transition-colors focus-visible:ring-1 focus-visible:ring-[#8B1E3F] focus-visible:outline-none rounded-xs py-0.5"
-                    id="link-github"
-                  >
-                    <Github className="w-4 h-4 shrink-0 text-[#8B1E3F]" />
-                    <span>GitHub</span>
-                  </a>
+                  {activeProfileLinks.map((link) => (
+                    <a
+                      key={link.id}
+                      id={link.id}
+                      href={link.url}
+                      target={link.isExternal ? "_blank" : undefined}
+                      rel={link.isExternal ? "noopener noreferrer" : undefined}
+                      className="flex items-center gap-2.5 text-[#55544F] hover:text-[#8B1E3F] transition-colors focus-visible:ring-1 focus-visible:ring-[#8B1E3F] focus-visible:outline-none rounded-xs py-0.5"
+                    >
+                      {renderProfileIcon(link.kind)}
+                      <span>{link.label}</span>
+                    </a>
+                  ))}
                 </div>
               </div>
 
@@ -727,31 +855,18 @@ export default function App() {
                     <MapPin className="w-4 h-4 shrink-0 text-[#8B1E3F]" />
                     <span>Nigeria</span>
                   </div>
-                  <a 
-                    href="mailto:abolarinwasa@gmail.com" 
-                    className="flex items-center gap-1.5 hover:text-[#8B1E3F] transition-colors"
-                  >
-                    <Mail className="w-4 h-4 shrink-0 text-[#8B1E3F]" />
-                    <span>Email</span>
-                  </a>
-                  <a 
-                    href="https://linkedin.com/in/samuel-abolarinwa-02b070295" 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="flex items-center gap-1.5 hover:text-[#8B1E3F] transition-colors"
-                  >
-                    <Linkedin className="w-4 h-4 shrink-0 text-[#8B1E3F]" />
-                    <span>LinkedIn</span>
-                  </a>
-                  <a 
-                    href="https://github.com/SamuelAbolarinwa" 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="flex items-center gap-1.5 hover:text-[#8B1E3F] transition-colors"
-                  >
-                    <Github className="w-4 h-4 shrink-0 text-[#8B1E3F]" />
-                    <span>GitHub</span>
-                  </a>
+                  {activeProfileLinks.map((link) => (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target={link.isExternal ? "_blank" : undefined}
+                      rel={link.isExternal ? "noopener noreferrer" : undefined}
+                      className="flex items-center gap-1.5 hover:text-[#8B1E3F] transition-colors"
+                    >
+                      {renderProfileIcon(link.kind)}
+                      <span>{link.label}</span>
+                    </a>
+                  ))}
                 </div>
               </div>
 
@@ -774,16 +889,33 @@ export default function App() {
               {/* Natural opening copy */}
               <div className="space-y-4 text-[17px] sm:text-[18px] text-[#222220] leading-relaxed">
                 <p>
-                  Hi, I'm Samuel Ayomide Abolarinwa, a fourth-year Mechatronics Engineering student at the Federal University of Technology, Minna, Nigeria.
+                  Hi! I'm Samuel Ayomide Abolarinwa, a final-year Mechatronics Engineering student at the Federal University of Technology, Minna, Nigeria.
                 </p>
                 <p>
-                  I'm a research intern at the Advanced Engineering Innovation Research Group (AEIRG), where I work with Dr Taliha Abiodun Folorunso and Dr Jibril Abdullahi Bala. I also lead a robotics focus group within ML Collective Africa.
+                  My research interests are in embodied AI, robot learning and intelligent control. I am particularly interested in efficient robot generalisation: how robots can acquire skills and combine what they have previously learnt to perform unfamiliar tasks. My current research explores vision-language-action models, multimodal representation learning and computationally efficient learning and adaptation.
                 </p>
                 <p>
-                  My research interests centre on embodied AI: how robotic systems learn representations that support perception and action, and how they generalise beyond the conditions they were trained in. I'm particularly interested in action and world models, optimisation and generalisation. My current work includes layer-selective adaptation of vision-language-action models, visual perception and robotic navigation, with an interest in combining learned models with classical control.
+                  I am an undergraduate research intern at the{" "}
+                  <a
+                    href="https://aeirg.com.ng/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#8B1E3F] hover:text-[#5E122A] underline underline-offset-3 transition-colors focus-visible:ring-1 focus-visible:ring-[#8B1E3F] focus-visible:outline-none rounded-xs"
+                  >
+                    Advanced Engineering Innovation Research Group (AEIRG)
+                  </a>{" "}
+                  and an undergraduate research assistant at the Green Wireless Networking (GWIN) Research Group. I also lead the Robotics Focus Group at{" "}
+                  <a
+                    href="https://mlcollective.org/wiki/mlc-africa/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#8B1E3F] hover:text-[#5E122A] underline underline-offset-3 transition-colors focus-visible:ring-1 focus-visible:ring-[#8B1E3F] focus-visible:outline-none rounded-xs"
+                  >
+                    ML Collective Africa
+                  </a>.
                 </p>
                 <p>
-                  Alongside my research, I serve as Technical Lead for the IEEE Robotics and Automation Society student body at FUT Minna and teach introductory robotics, software development and AI through student programmes and outreach.
+                  Alongside my research, I serve as Vice Chair of the IEEE Robotics and Automation Society Student Branch at FUT Minna, where I contribute to technical training and community development.
                 </p>
               </div>
             </section>
@@ -798,11 +930,23 @@ export default function App() {
               <div className="space-y-3.5">
                 {recentNews.map((news, idx) => (
                   <div key={idx} className="grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-1 sm:gap-4 text-[16px] sm:text-[17px]">
-                    <span className="text-sm font-medium text-[#73726C] pt-0.5 select-none shrink-0">
+                    <span className="text-sm font-medium text-[#5E5D58] pt-0.5 select-none shrink-0">
                       {news.date}
                     </span>
                     <span className="text-[#222220] leading-relaxed">
                       {news.description}
+                      {news.targetId && (
+                        <>
+                          {" "}
+                          <a
+                            href={`#${news.targetId}`}
+                            onClick={(e) => handleScroll(e, news.targetId!)}
+                            className="text-sm font-medium text-[#8B1E3F] hover:text-[#5E122A] underline underline-offset-3 transition-colors whitespace-nowrap focus-visible:ring-1 focus-visible:ring-[#8B1E3F] focus-visible:outline-none rounded-xs"
+                          >
+                            [{news.linkLabel || "Details"}]
+                          </a>
+                        </>
+                      )}
                     </span>
                   </div>
                 ))}
@@ -814,11 +958,23 @@ export default function App() {
                       <div id="older-updates" className="space-y-3.5 pt-2 pb-3 border-t border-[#E5E4E0] mt-2">
                         {olderNews.map((news, idx) => (
                           <div key={idx} className="grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-1 sm:gap-4 text-[16px] sm:text-[17px]">
-                            <span className="text-sm font-medium text-[#73726C] pt-0.5 select-none shrink-0">
+                            <span className="text-sm font-medium text-[#5E5D58] pt-0.5 select-none shrink-0">
                               {news.date}
                             </span>
                             <span className="text-[#222220] leading-relaxed">
                               {news.description}
+                              {news.targetId && (
+                                <>
+                                  {" "}
+                                  <a
+                                    href={`#${news.targetId}`}
+                                    onClick={(e) => handleScroll(e, news.targetId!)}
+                                    className="text-sm font-medium text-[#8B1E3F] hover:text-[#5E122A] underline underline-offset-3 transition-colors whitespace-nowrap focus-visible:ring-1 focus-visible:ring-[#8B1E3F] focus-visible:outline-none rounded-xs"
+                                  >
+                                    [{news.linkLabel || "Details"}]
+                                  </a>
+                                </>
+                              )}
                             </span>
                           </div>
                         ))}
@@ -918,7 +1074,7 @@ export default function App() {
 
               <div className="space-y-6">
                 {publications.map((pub) => (
-                  <div key={pub.id} className="flex items-start gap-3.5">
+                  <div key={pub.id} id={`publication-${pub.id.toLowerCase()}`} className="flex items-start gap-3.5 scroll-mt-24">
                     {/* Small entry identifier label [C1] */}
                     <span className="font-mono text-xs font-bold text-[#8B1E3F] bg-[#8B1E3F]/10 border border-[#8B1E3F]/20 px-2 py-0.5 rounded-xs select-none shrink-0 mt-1">
                       [{pub.id}]
@@ -947,24 +1103,41 @@ export default function App() {
                         </p>
                       )}
 
-                      <div className="flex flex-wrap items-center gap-x-2 text-sm text-[#73726C]">
+                      <div className="flex flex-wrap items-center gap-x-2 text-sm text-[#5E5D58]">
                         <span className="font-medium text-[#8B1E3F]">{pub.venue}</span>
                         <span>&middot;</span>
-                        <span>{pub.year}</span>
+                        <span>{pub.publicationDate || pub.year}</span>
                         <span>&middot;</span>
-                        <span className="italic text-[#55544F]">{pub.status}</span>
+                        <span className="italic text-[#44433E]">{pub.status}</span>
+                        {pub.doi && (
+                          <>
+                            <span>&middot;</span>
+                            <span className="font-mono text-xs text-[#44433E]">DOI: {pub.doi}</span>
+                          </>
+                        )}
                       </div>
 
                       {pub.notes && (
-                        <p className="text-sm text-[#666560] italic">
+                        <p className="text-sm text-[#5E5D58] italic">
                           {pub.notes}
                         </p>
                       )}
 
-                      {/* Action Links */}
-                      {pub.links && pub.links.length > 0 && (
+                      {/* Action Links (plus optional IEEE Xplore once published) */}
+                      {((pub.links && pub.links.length > 0) || pub.ieeeXploreUrl) && (
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm pt-1">
-                          {pub.links.map((link, lIdx) => (
+                          {pub.ieeeXploreUrl && (
+                            <a
+                              href={pub.ieeeXploreUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[#8B1E3F] hover:text-[#5E122A] underline underline-offset-3 font-medium transition-colors inline-flex items-center gap-1.5 focus-visible:ring-1 focus-visible:ring-[#8B1E3F] focus-visible:outline-none rounded-xs"
+                            >
+                              <span>IEEE Xplore</span>
+                              <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                            </a>
+                          )}
+                          {pub.links?.map((link, lIdx) => (
                             <a
                               key={lIdx}
                               href={link.url}
@@ -994,7 +1167,7 @@ export default function App() {
 
               <div className="space-y-6">
                 {posters.map((pub) => (
-                  <div key={pub.id} className="flex items-start gap-3.5">
+                  <div key={pub.id} id={`poster-${pub.id.toLowerCase()}`} className="flex items-start gap-3.5 scroll-mt-24">
                     {/* Small entry identifier label [P2], [P1] */}
                     <span className="font-mono text-xs font-bold text-[#8B1E3F] bg-[#8B1E3F]/10 border border-[#8B1E3F]/20 px-2 py-0.5 rounded-xs select-none shrink-0 mt-1">
                       [{pub.id}]
@@ -1071,27 +1244,45 @@ export default function App() {
               </h2>
               <hr className="mb-6 border-[#E5E4E0]" />
 
-              {/* 3 Featured Prominent Projects */}
+              {/* 5 Featured Prominent Research Projects */}
               <div className="space-y-6 mb-10">
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-[#73726C]">
+                <h3 className="text-sm font-semibold uppercase tracking-wider text-[#5E5D58]">
                   Featured Research
                 </h3>
 
                 <div className="space-y-8">
                   {featuredProjects.map((project, idx) => (
-                    <div key={idx} className="border-l-2 border-[#8B1E3F] pl-4 py-1">
+                    <div
+                      key={project.id || idx}
+                      id={project.id ? `project-${project.id}` : undefined}
+                      className="border-l-2 border-[#8B1E3F] pl-4 py-1 scroll-mt-24"
+                    >
                       <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-1">
-                        <h4 className="font-bold text-[18px] text-[#222220]">
+                        <h4 className="font-bold text-[19px] text-[#222220] leading-snug">
                           <span>{project.title}</span>
                         </h4>
-                        <span className="text-sm font-medium text-[#73726C] shrink-0 select-none">
-                          {project.year}
-                        </span>
+                        {project.year && (
+                          <span className="text-sm font-medium text-[#5E5D58] shrink-0 select-none">
+                            {project.year}
+                          </span>
+                        )}
                       </div>
 
-                      {project.status && (
-                        <div className="text-sm font-medium text-[#8B1E3F] mb-1.5">
-                          Status: {project.status}
+                      {(project.projectType || project.status) && (
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm mb-2">
+                          {project.projectType && (
+                            <span className="text-[#5E5D58] font-medium">
+                              {project.projectType}
+                            </span>
+                          )}
+                          {project.projectType && project.status && (
+                            <span className="text-[#999893]">&middot;</span>
+                          )}
+                          {project.status && (
+                            <span className="font-medium text-[#8B1E3F]">
+                              {project.status}
+                            </span>
+                          )}
                         </div>
                       )}
 
@@ -1106,21 +1297,22 @@ export default function App() {
                             <a
                               key={lIdx}
                               href={link.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              onClick={link.targetId ? (e) => handleScroll(e, link.targetId!) : undefined}
+                              target={link.targetId ? undefined : "_blank"}
+                              rel={link.targetId ? undefined : "noopener noreferrer"}
                               className="text-[#8B1E3F] hover:text-[#5E122A] underline underline-offset-3 font-medium inline-flex items-center gap-1.5 focus-visible:ring-1 focus-visible:ring-[#8B1E3F] focus-visible:outline-none rounded-xs"
                             >
                               {link.isGitHub && <Github className="w-4 h-4 shrink-0" />}
                               <span>{link.label}</span>
-                              {!link.isGitHub && <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-70" />}
+                              {!link.isGitHub && !link.targetId && <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-70" />}
                             </a>
                           ))}
                         </div>
                       )}
 
                       {/* Secondary tools */}
-                      <div className="text-sm text-[#73726C]">
-                        <span className="text-[#999893]">Tools:</span> {project.tools.join(" · ")}
+                      <div className="text-sm text-[#5E5D58]">
+                        <span className="font-medium text-[#73726C]">Tools:</span> {project.tools.join(" · ")}
                       </div>
 
                       {/* Embedded Project Visual Gallery */}
@@ -1173,8 +1365,8 @@ export default function App() {
                         </div>
                       )}
 
-                      <div className="text-sm text-[#73726C]">
-                        <span className="text-[#999893]">Tools:</span> {project.tools.join(" · ")}
+                      <div className="text-sm text-[#5E5D58]">
+                        <span className="font-medium text-[#73726C]">Tools:</span> {project.tools.join(" · ")}
                       </div>
 
                       {/* Embedded Project Visual Gallery */}
@@ -1241,8 +1433,8 @@ export default function App() {
                           </div>
                         )}
 
-                        <div className="text-sm text-[#73726C]">
-                          <span className="text-[#999893]">Tools:</span> {project.tools.join(" · ")}
+                        <div className="text-sm text-[#5E5D58]">
+                          <span className="font-medium text-[#73726C]">Tools:</span> {project.tools.join(" · ")}
                         </div>
                       </div>
                     ))}
@@ -1251,27 +1443,56 @@ export default function App() {
               </div>
             </section>
 
-            {/* 7. COMMUNITY & TEACHING (Replaces Leadership & Teaching) */}
+            {/* 7. LEADERSHIP, COMMUNITY & TEACHING */}
             <section id="community" className="scroll-mt-24">
               <h2 className="text-2xl sm:text-[26px] font-bold text-[#222220] tracking-tight mb-3">
-                Community & Teaching
+                Leadership, Community & Teaching
               </h2>
               <hr className="mb-6 border-[#E5E4E0]" />
 
               <div className="space-y-6">
                 {communityRoles.map((item, idx) => (
-                  <div key={idx} className="border-l border-[#E5E4E0] pl-4 py-0.5">
+                  <div
+                    key={item.id || idx}
+                    id={item.id}
+                    className={`pl-4 py-0.5 scroll-mt-24 ${item.featuredActivity ? "border-l-2 border-[#8B1E3F]" : "border-l border-[#E5E4E0]"}`}
+                  >
                     <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-1">
                       <h3 className="font-bold text-[17px] text-[#222220]">
                         {item.role} &middot; <span className="font-medium text-[#8B1E3F]">{item.organization}</span>
                       </h3>
-                      <span className="text-sm font-medium text-[#73726C] shrink-0 select-none">
+                      <span className="text-sm font-medium text-[#5E5D58] shrink-0 select-none">
                         {item.period}
                       </span>
                     </div>
+
+                    {item.featuredActivity && (
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-[#44433E] mb-1.5">
+                        <span className="text-[#222220] font-semibold">{item.featuredActivity}</span>
+                        {item.roleLabel && (
+                          <>
+                            <span className="text-[#999893]">&middot;</span>
+                            <span className="text-[#8B1E3F]">{item.roleLabel}</span>
+                          </>
+                        )}
+                        {item.eventDate && (
+                          <>
+                            <span className="text-[#999893]">&middot;</span>
+                            <span className="text-[#5E5D58]">{item.eventDate}</span>
+                          </>
+                        )}
+                      </div>
+                    )}
+
                     <p className="text-[16px] text-[#222220] leading-relaxed mb-1">
                       {item.activity}
                     </p>
+
+                    {item.stats && item.stats.length > 0 && (
+                      <div className="text-sm text-[#5E5D58] mt-1.5 mb-1 font-medium">
+                        {item.stats.join(" · ")}
+                      </div>
+                    )}
 
                     {/* Embedded Activity Gallery */}
                     {item.galleryId && (

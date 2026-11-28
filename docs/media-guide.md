@@ -12,9 +12,10 @@ Media folders are organised under `src/assets/` into **Activity Galleries** and 
 
 | Folder Path | Gallery Display Title | Portfolio Location |
 | :--- | :--- | :--- |
-| `src/assets/galleries/ras-ros2/` | IEEE RAS ROS 2 Crash Course Training | Under **Community & Teaching** &rarr; IEEE RAS Technical Lead |
-| `src/assets/galleries/summer-with-dome/` | Summer with DOME AI Track | Under **Community & Teaching** &rarr; Summer with DOME Track Lead |
-| `src/assets/galleries/stem-outreach/` | WAAW Foundation STEM Outreach | Under **Community & Teaching** &rarr; WAAW Practical Outreach Coordinator |
+| `src/assets/galleries/global-soft-robotics-day-2026/` | IEEE RAS Global Soft Robotics Day 2026 | Under **Leadership, Community & Teaching** &rarr; IEEE RAS Vice Chair |
+| `src/assets/galleries/ras-ros2/` | IEEE RAS ROS 2 Crash Course Training | Under **Leadership, Community & Teaching** &rarr; IEEE RAS Technical Lead |
+| `src/assets/galleries/summer-with-dome/` | Summer with DOME AI Track | Under **Leadership, Community & Teaching** &rarr; Summer with DOME Track Lead |
+| `src/assets/galleries/stem-outreach/` | WAAW Foundation STEM Outreach | Under **Leadership, Community & Teaching** &rarr; WAAW Practical Outreach Coordinator |
 
 *Note on unrendered activity folders:*
 - `src/assets/galleries/conferences/` and `src/assets/galleries/robotics-projects/`: Preserved intact in Git with their `.gitkeep` files, but intentionally unrendered on the public page so no unverified or generic conference photos appear beside publication citations or general research leadership.
@@ -23,7 +24,9 @@ Media folders are organised under `src/assets/` into **Activity Galleries** and 
 
 | Folder Path | Display Title | Portfolio Location |
 | :--- | :--- | :--- |
-| `src/assets/project-media/openvla/` | OpenVLA Layer-Selective PEFT | Beside **Featured Research** &rarr; OpenVLA project |
+| `src/assets/project-media/openvla/` | OpenVLA Layer-Selective Adaptation | Beside **Featured Research** &rarr; OpenVLA project |
+| `src/assets/project-media/lightweight-vla/` | Lightweight Vision-Language-Action Models | Beside **Featured Research** &rarr; Lightweight VLA project |
+| `src/assets/project-media/vlm-occluded-ped-trajectory/` | VLM Occluded Pedestrian Trajectory Prediction | Beside **Featured Research** &rarr; Pedestrian Trajectory project |
 | `src/assets/project-media/nav2/` | Nav2 Urban Emergency Benchmarking | Beside **Featured Research** &rarr; Nav2 path planning |
 | `src/assets/project-media/road-anomaly-detection/` | YOLOv10 Road Anomaly Detection | Beside **Featured Research** &rarr; Road Anomaly Detection |
 | `src/assets/project-media/ur3-teleoperation/` | UR3e Teleoperation System | Beside **Selected Projects** &rarr; UR3e Teleoperation |

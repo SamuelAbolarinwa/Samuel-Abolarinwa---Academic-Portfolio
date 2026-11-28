@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, Play, Pause, Info } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Info } from 'lucide-react';
 import { getGalleryItems } from '../utils/media';
 import { galleryConfigs } from '../data/galleries';
 
@@ -15,13 +15,9 @@ export const Gallery: React.FC<GalleryProps> = ({ id, className = '' }) => {
   const hasMultiple = total > 1;
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(() => {
-    // Default to false if user prefers reduced motion
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return false;
-    }
-    return true;
-  });
+  const prefersReducedMotion =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isPlaying = !prefersReducedMotion;
 
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -148,45 +144,23 @@ export const Gallery: React.FC<GalleryProps> = ({ id, className = '' }) => {
       {/* Controls & Pagination (Only when multiple images) */}
       {hasMultiple && (
         <div className="mt-2.5 flex items-center justify-between gap-3 text-xs text-[#666560] select-none pt-1">
-          <div className="flex items-center gap-2">
-            {/* Play/Pause Button */}
-            <button
-              type="button"
-              onClick={() => setIsPlaying(!isPlaying)}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs border border-[#E5E4E0] bg-[#FAFAF8] hover:bg-[#F0EFEB] text-[#222220] transition-colors focus-visible:ring-1 focus-visible:ring-[#8B1E3F] focus-visible:outline-none text-[11px]"
-              aria-label={isPlaying ? 'Pause automatic slideshow' : 'Play automatic slideshow'}
-            >
-              {isPlaying ? (
-                <>
-                  <Pause className="w-3 h-3 text-[#8B1E3F]" />
-                  <span>Pause</span>
-                </>
-              ) : (
-                <>
-                  <Play className="w-3 h-3 text-[#8B1E3F]" />
-                  <span>Play</span>
-                </>
-              )}
-            </button>
-
-            {/* Slide Dots */}
-            <div className="flex items-center gap-1.5 ml-1" role="tablist" aria-label="Slides">
-              {items.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setCurrentIndex(idx)}
-                  className={`h-2 rounded-full transition-all focus-visible:ring-2 focus-visible:ring-[#8B1E3F] focus-visible:outline-none ${
-                    idx === currentIndex
-                      ? 'bg-[#8B1E3F] w-4'
-                      : 'bg-[#DEDAD4] hover:bg-[#A8A49E] w-2'
-                  }`}
-                  aria-label={`Go to slide ${idx + 1} of ${total}`}
-                  aria-selected={idx === currentIndex}
-                  role="tab"
-                />
-              ))}
-            </div>
+          {/* Slide Dots */}
+          <div className="flex items-center gap-1.5" role="tablist" aria-label="Slides">
+            {items.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setCurrentIndex(idx)}
+                className={`h-2 rounded-full transition-all focus-visible:ring-2 focus-visible:ring-[#8B1E3F] focus-visible:outline-none ${
+                  idx === currentIndex
+                    ? 'bg-[#8B1E3F] w-4'
+                    : 'bg-[#DEDAD4] hover:bg-[#A8A49E] w-2'
+                }`}
+                aria-label={`Go to slide ${idx + 1} of ${total}`}
+                aria-selected={idx === currentIndex}
+                role="tab"
+              />
+            ))}
           </div>
 
           <span className="text-[12px] font-sans text-[#666560] tabular-nums" aria-live="polite">
