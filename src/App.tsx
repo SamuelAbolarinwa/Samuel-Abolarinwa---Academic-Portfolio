@@ -592,7 +592,7 @@ export default function App() {
   const newsItems: NewsItem[] = [
     {
       date: "November 2026",
-      description: "Led the organisation and hosted the FUT Minna hub of IEEE RAS Global Soft Robotics Day 2026, which attracted 129 registrations.",
+      description: "Led the organisation and hosted the FUT Minna hub of IEEE RAS Global Soft Robotics Day 2026, with 129 registrants.",
       targetId: "global-soft-robotics-day-2026",
       linkLabel: "Event details"
     },
@@ -706,7 +706,7 @@ export default function App() {
     <div className="min-h-screen bg-[#FAFAF8] text-[#222220] selection:bg-[#8B1E3F]/15 selection:text-[#8B1E3F]">
       
       {/* Sticky Masthead Navigation Bar */}
-      <header className="sticky top-0 z-50 w-full bg-[#FAFAF8]/95 backdrop-blur-md border-b border-[#E5E4E0] select-none h-16">
+      <header className="sticky top-0 z-50 w-full bg-[#FAFAF8] border-b border-[#E5E4E0] select-none h-16">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
           <a 
             href="#about"

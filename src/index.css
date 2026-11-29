@@ -12,11 +12,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom scroll behavior matching modern academic documentation */
-html {
-  scroll-behavior: smooth;
-}
-
 /* Academic horizontal rules */
 hr {
   border: 0;

@@ -20,8 +20,9 @@ export const Gallery: React.FC<GalleryProps> = ({ id, className = '' }) => {
   const isPlaying = !prefersReducedMotion;
 
   const [isHovered, setIsHovered] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
+  const [isKeyboardFocused, setIsKeyboardFocused] = useState(false);
   const [isIntersecting, setIsIntersecting] = useState(true);
+  const [hasBeenVisible, setHasBeenVisible] = useState(false);
   const [isDocumentVisible, setIsDocumentVisible] = useState(true);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -35,21 +36,25 @@ export const Gallery: React.FC<GalleryProps> = ({ id, className = '' }) => {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, []);
 
-  // Monitor intersection so offscreen galleries do not run background timers
+  // Monitor intersection so offscreen galleries do not run background timers,
+  // while preloading all slides once the gallery approaches the viewport
   useEffect(() => {
     const node = containerRef.current;
-    if (!node || !hasMultiple) return;
+    if (!node) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         setIsIntersecting(entry.isIntersecting);
+        if (entry.isIntersecting) {
+          setHasBeenVisible(true);
+        }
       },
-      { threshold: 0.1 }
+      { threshold: 0.05, rootMargin: '200px 0px' }
     );
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [hasMultiple]);
+  }, []);
 
   const handleNext = useCallback(() => {
     setCurrentIndex((prev) => (prev < total - 1 ? prev + 1 : 0));
@@ -59,9 +64,9 @@ export const Gallery: React.FC<GalleryProps> = ({ id, className = '' }) => {
     setCurrentIndex((prev) => (prev > 0 ? prev - 1 : total - 1));
   }, [total]);
 
-  // Autoplay timer effect: runs when hasMultiple, isPlaying, and not paused by hover/focus/offscreen
+  // Autoplay timer effect: runs when hasMultiple, isPlaying, and not paused by hover/keyboard-focus/offscreen
   useEffect(() => {
-    if (!hasMultiple || !isPlaying || isHovered || isFocused || !isIntersecting || !isDocumentVisible) {
+    if (!hasMultiple || !isPlaying || isHovered || isKeyboardFocused || !isIntersecting || !isDocumentVisible) {
       return;
     }
 
@@ -70,7 +75,7 @@ export const Gallery: React.FC<GalleryProps> = ({ id, className = '' }) => {
     }, 5000);
 
     return () => clearInterval(timer);
-  }, [hasMultiple, isPlaying, isHovered, isFocused, isIntersecting, isDocumentVisible, handleNext]);
+  }, [hasMultiple, isPlaying, isHovered, isKeyboardFocused, isIntersecting, isDocumentVisible, handleNext, currentIndex]);
 
   // Hide gallery entirely if no images exist (or if preview mode is off and real folder is empty)
   if (!items || total === 0) {
@@ -92,8 +97,16 @@ export const Gallery: React.FC<GalleryProps> = ({ id, className = '' }) => {
       aria-label={config?.title || 'Visual gallery'}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onFocus={() => setIsFocused(true)}
-      onBlur={() => setIsFocused(false)}
+      onFocus={(e) => {
+        if (e.target instanceof HTMLElement && e.target.matches(':focus-visible')) {
+          setIsKeyboardFocused(true);
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setIsKeyboardFocused(false);
+        }
+      }}
     >
       {/* Stock Preview Notice Banner if item is stock fallback */}
       {currentItem.isPreview && (
@@ -103,28 +116,38 @@ export const Gallery: React.FC<GalleryProps> = ({ id, className = '' }) => {
         </div>
       )}
 
-      {/* Main Image Frame */}
-      <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[360px] bg-[#F4F3EF] rounded-xs overflow-hidden border border-[#E5E4E0]/80 flex items-center justify-center">
-        <img
-          src={currentItem.src}
-          alt={currentItem.alt}
-          className="w-full h-full object-contain sm:object-cover transition-opacity duration-200"
-          loading="lazy"
-        />
+      {/* Main Image Frame with layered fade-in / fade-out crossfade */}
+      <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[360px] bg-[#F4F3EF] rounded-xs overflow-hidden border border-[#E5E4E0]/80">
+        {items.map((item, idx) => {
+          const isActive = idx === currentIndex;
+          return (
+            <img
+              key={item.filename}
+              src={item.src}
+              alt={item.alt}
+              aria-hidden={!isActive}
+              loading={idx === 0 || hasBeenVisible ? 'eager' : 'lazy'}
+              decoding="async"
+              className={`absolute inset-0 w-full h-full object-contain sm:object-cover transition-opacity ease-in-out ${
+                prefersReducedMotion ? 'duration-0' : 'duration-500'
+              } ${isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}`}
+            />
+          );
+        })}
 
         {/* Carousel Prev/Next Buttons (only if multiple images) */}
         {hasMultiple && (
-          <div className="absolute inset-0 flex items-center justify-between p-2 pointer-events-none">
+          <div className="absolute inset-0 z-20 flex items-center justify-between px-2.5 sm:px-3 pointer-events-none">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 handlePrev();
               }}
-              className="pointer-events-auto p-1.5 rounded-xs bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#8B1E3F] border border-[#E5E4E0] shadow-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#8B1E3F] focus-visible:outline-none"
+              className="pointer-events-auto p-2.5 sm:p-3 rounded-full bg-[#FFFFFF]/50 hover:bg-[#FFFFFF] focus-visible:bg-[#FFFFFF] text-[#8B1E3F] border border-[#E5E4E0]/60 hover:border-[#E5E4E0] opacity-45 hover:opacity-100 focus-visible:opacity-100 hover:shadow-sm transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#8B1E3F] focus-visible:outline-none cursor-pointer"
               aria-label={`Previous image (${currentIndex === 0 ? total : currentIndex} of ${total})`}
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-5 h-5" />
             </button>
             <button
               type="button"
@@ -132,16 +155,16 @@ export const Gallery: React.FC<GalleryProps> = ({ id, className = '' }) => {
                 e.stopPropagation();
                 handleNext();
               }}
-              className="pointer-events-auto p-1.5 rounded-xs bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#8B1E3F] border border-[#E5E4E0] shadow-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#8B1E3F] focus-visible:outline-none"
+              className="pointer-events-auto p-2.5 sm:p-3 rounded-full bg-[#FFFFFF]/50 hover:bg-[#FFFFFF] focus-visible:bg-[#FFFFFF] text-[#8B1E3F] border border-[#E5E4E0]/60 hover:border-[#E5E4E0] opacity-45 hover:opacity-100 focus-visible:opacity-100 hover:shadow-sm transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#8B1E3F] focus-visible:outline-none cursor-pointer"
               aria-label={`Next image (${currentIndex === total - 1 ? 1 : currentIndex + 2} of ${total})`}
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-5 h-5" />
             </button>
           </div>
         )}
       </div>
 
-      {/* Controls & Pagination (Only when multiple images) */}
+      {/* Pagination & Counter (Only when multiple images) */}
       {hasMultiple && (
         <div className="mt-2.5 flex items-center justify-between gap-3 text-xs text-[#666560] select-none pt-1">
           {/* Slide Dots */}
@@ -151,7 +174,7 @@ export const Gallery: React.FC<GalleryProps> = ({ id, className = '' }) => {
                 key={idx}
                 type="button"
                 onClick={() => setCurrentIndex(idx)}
-                className={`h-2 rounded-full transition-all focus-visible:ring-2 focus-visible:ring-[#8B1E3F] focus-visible:outline-none ${
+                className={`h-2 rounded-full transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#8B1E3F] focus-visible:outline-none ${
                   idx === currentIndex
                     ? 'bg-[#8B1E3F] w-4'
                     : 'bg-[#DEDAD4] hover:bg-[#A8A49E] w-2'
