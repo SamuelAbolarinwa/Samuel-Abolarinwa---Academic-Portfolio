@@ -10,7 +10,10 @@
     "build:preview": "VITE_GALLERY_PREVIEW=true vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "deploy:ghpages": "pnpm run build && bash scripts/deploy-ghpages.sh",
+    "deploy:firebase": "pnpm run build && NODE_OPTIONS=\"--dns-result-order=ipv4first\" firebase deploy --only hosting:samuelabolarinwa",
+    "deploy:all": "pnpm run build && bash scripts/deploy-ghpages.sh && NODE_OPTIONS=\"--dns-result-order=ipv4first\" firebase deploy --only hosting:samuelabolarinwa"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
